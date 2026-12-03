@@ -1,6 +1,7 @@
 name: Release StoneBlock 4 RU
 
 # Собирает архив локализации из репозитория и прикрепляет к релизу.
+# v1.1.38: имена духов Occultism генерируются русскими слогами.
 # v1.1.37 (перевыпуск): скрипты KubeJS убраны из ZIP; Iron's Spellbooks заменён обновлённым JAR.
 # v1.1.36: возвращён ключ ars_nouveau.category.source для русского названия Истока в терминале AE2.
 # v1.1.35: IPN-PickBlock-Fix полностью удалён; в ZIP остаются только официальные IPN и libIPN.
@@ -15,7 +16,7 @@ on:
       tag:
         description: 'Тег релиза'
         required: true
-        default: 'StoneBlock4-ru-v1.1.37'
+        default: 'StoneBlock4-ru-v1.1.38'
   push:
     branches:
       - 'arena/88cc25d2-mods'
@@ -33,7 +34,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     env:
-      RELEASE_TAG: ${{ inputs.tag || 'StoneBlock4-ru-v1.1.37' }}
+      RELEASE_TAG: ${{ inputs.tag || 'StoneBlock4-ru-v1.1.38' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -122,6 +123,15 @@ jobs:
               source_key_type = z.read('gripe/_90/arseng/me/key/SourceKeyType.class')
           assert b'ars_nouveau.category.source' in source_key_type
           print('Проверка: ключ Истока возвращён в русский Ars Nouveau и нужен arseng')
+          with zipfile.ZipFile('pkg/mods/occultism-1.21.1-neoforge-1.224.4.jar') as z:
+              occultism = z.read('com/klikli_dev/occultism/util/TextUtil.class')
+              occultism_en = json.loads(z.read('assets/occultism/lang/en_us.json'))
+              occultism_ru = json.loads(z.read('assets/occultism/lang/ru_ru.json'))
+          assert 'Кр'.encode() in occultism and 'эйр'.encode() in occultism
+          assert b'\x01\x02Kr' not in occultism
+          assert len(occultism_en) == 3587 and len(occultism_ru) == 3719
+          assert not set(occultism_en) - set(occultism_ru)
+          print('Проверка: имена духов Occultism собираются из русских слогов, перевод книги полный')
           with zipfile.ZipFile('pkg/mods/sg_economy-1.0.5.jar') as z:
               data = z.read('net/sirgrantd/sg_economy/command/EconomyCommand.class')
           assert '§aВы отправили %s %s игроку %s.'.encode() in data
