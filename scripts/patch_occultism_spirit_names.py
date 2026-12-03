@@ -225,10 +225,19 @@ def main() -> int:
     strings = class_strings(pool)
 
     # Сверяем словарь с тем, что реально лежит в классе.
+    latin = {s for s in strings if s in SYLLABLES}
+    cyrillic = {v for v in SYLLABLES.values() if v in strings}
+    if not latin and len(cyrillic) == len(set(SYLLABLES.values())):
+        print('класс уже пропатчен: все слоги на кириллице')
+        print('примеры имён:', ', '.join(sample_names()))
+        return 0
+    if not latin:
+        print('ОШИБКА: в классе не найдено ни одного слога — версия мода изменилась')
+        return 1
+
     missing = sorted(set(_GROUP1 | _GROUP2 | _GROUP3) - set(strings))
     extra = sorted(s for s in strings if s in SYLLABLES and s not in (_GROUP1 | _GROUP2 | _GROUP3))
-    print(f'слогов в классе: {len(strings) and sum(1 for s in strings if s in SYLLABLES)}'
-          f' из {len(SYLLABLES)} в словаре')
+    print(f'слогов в классе: {len(latin)} из {len(SYLLABLES)} в словаре')
     if missing:
         print('ОШИБКА: в классе нет слогов:', missing)
         return 1
